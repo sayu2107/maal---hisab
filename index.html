@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c32">
+<link rel="manifest" href="manifest.webmanifest">
+<title>માલ ખરીદ-વેચાણ હિસાબ</title>
+<style>
+:root{--green:#176b4b;--dark:#123c32;--bg:#f3f6f4;--ink:#17251f;--muted:#68766f;--line:#dce5df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;color:var(--ink)}
+header{background:var(--dark);color:#fff;padding:19px 16px 17px;border-radius:0 0 20px 20px}
+header h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#d7e8df;font-size:12px}
+main{max-width:760px;margin:auto;padding:13px}
+.tabs{display:flex;gap:8px;margin:2px 0 13px}.tabs button{flex:1;border:0;padding:12px 8px;border-radius:12px;background:#dfe9e3;color:#234334;font-weight:700;font-size:14px}.tabs button.active{background:var(--green);color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #102b1b08}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:#3b4a42}
+input{width:100%;border:1px solid #ccd8d0;border-radius:10px;padding:11px;font-size:16px;background:#fff;color:var(--ink);min-width:0}
+input:focus{outline:2px solid #8abca2;border-color:var(--green)}
+.full{grid-column:1/-1}.hint{font-size:12px;color:var(--muted);margin:7px 1px 0;line-height:1.5}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#eef5f0;padding:10px;border-radius:10px}.metric span{display:block;color:#5b6c62;font-size:11px}.metric strong{font-size:17px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.actions button,.smallbtn{border:0;border-radius:10px;padding:11px 12px;font-weight:700;font-size:14px}
+.save{background:var(--green);color:#fff;flex:1}.clear{background:#e8eeea;color:#33443a}.pdf{background:#e5efff;color:#19477f}
+.company{display:flex;justify-content:space-between;align-items:center;padding:12px 5px;border-bottom:1px solid var(--line);gap:8px}.company:last-child{border:0}.company button{border:0;background:none;color:#194d37;font-weight:700;text-align:left;font-size:15px;flex:1;padding:5px}.count{font-size:12px;color:var(--muted);white-space:nowrap}
+.item{padding:9px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemhead{display:flex;align-items:center;gap:8px;justify-content:space-between}.itemhead button{border:0;background:none;text-align:left;flex:1;padding:4px 0;color:var(--ink);font-weight:700;font-size:14px}.itemhead .date{font-size:11px;color:var(--muted);white-space:nowrap}.itemdetail{background:#f6f9f7;border-radius:10px;padding:10px;margin-top:7px;font-size:12px;line-height:1.8}.itemdetail[hidden]{display:none}.itemactions{display:flex;gap:7px;margin-top:7px}.itemactions button{border:0;border-radius:8px;padding:7px 10px;background:#e8efea;color:#284535;font-size:12px}
+.back{border:0;background:#e8f0eb;color:#214b36;border-radius:9px;padding:8px 11px;margin-bottom:10px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:23px 8px}.search{margin-bottom:9px}
+footer{font-size:11px;color:#75827a;text-align:center;padding:5px 8px 22px;line-height:1.6}
+#pdfArea{display:none}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.calc{grid-template-columns:1fr 1fr}header h1{font-size:19px}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;color:#000;font-family:system-ui,"Noto Sans Gujarati",sans-serif}
+ body>*{display:none!important}#pdfArea{display:block!important}
+ #pdfArea h1{font-size:20px;margin:0 0 4px}#pdfArea .sub{font-size:11px;color:#444;margin-bottom:14px}
+ #pdfArea table{width:100%;border-collapse:collapse;font-size:10px}
+ #pdfArea th,#pdfArea td{border:1px solid #777;padding:6px 5px;text-align:left;vertical-align:top}
+ #pdfArea th{background:#eee}#pdfArea .totals{margin-top:12px;font-size:12px;line-height:1.8}
+}
+</style>
+</head>
+<body>
+<header><h1>માલ ખરીદ-વેચાણ હિસાબ</h1><p>મોબાઇલમાં સરળ હિસાબ • કંપની પ્રમાણે રેકોર્ડ • PDF</p></header>
+<main>
+<div class="tabs"><button id="newTab" class="active" type="button" onclick="show('form')">＋ નવી વિગત</button><button id="detailTab" type="button" onclick="show('details')">☷ કંપની / વિગત</button></div>
+<section id="formView">
+<div class="panel">
+<h2 id="formTitle">નવી માલની વિગત</h2>
+<form id="entryForm" onsubmit="event.preventDefault();saveEntry()">
+<div class="grid">
+<div><label for="date">તારીખ</label><input id="date" type="date" required></div>
+<div><label for="company">કંપનીનું નામ</label><input id="company" list="companyOptions" required placeholder="કંપનીનું નામ લખો"><datalist id="companyOptions"></datalist></div>
+<div class="full"><label for="product">વસ્તુનું નામ</label><input id="product" required placeholder="વસ્તુનું નામ"></div>
+<div><label for="cost">કુલ ખરીદ પડતર (₹)</label><input id="cost" type="number" min="0" step="0.01" required placeholder="ઉદા. 500"></div>
+<div><label for="pieces">ટોટલ પીસ</label><input id="pieces" type="number" min="0.01" step="any" required placeholder="ખરેખર પીસ"></div>
+<div><label for="boxSale">બોક્સ વેચાણ (₹)</label><input id="boxSale" type="number" min="0" step="0.01" placeholder="ઉદા. 700"></div>
+<div><label for="singleSale">સિંગલ પીસ વેચાણ (₹)</label><input id="singleSale" type="number" min="0" step="0.01" placeholder="જાતે નાખો"></div>
+</div>
+<p class="hint">કુલ ખરીદ પડતરમાં આ એન્ટ્રીના માલની કુલ કિંમત નાખો. બોક્સમાં કે છૂટા આવેલા પીસની સાચી સંખ્યા લખો. કંપનીનું નામ ફરી લખશો તો જૂની કંપની સૂચિમાં દેખાશે.</p>
+<div class="actions"><button class="save" type="submit">Submit — સેવ કરો</button><button class="clear" type="button" onclick="resetForm()">સાફ</button></div>
+</form>
+</div>
+<div class="panel"><h2>આપમેળે ગણતરી</h2><div class="calc">
+<div class="metric"><span>બોક્સનો નફો</span><strong id="boxProfit">₹0.00</strong></div>
+<div class="metric"><span>સિંગલ પીસ પડતર</span><strong id="unitCost">₹0.00</strong></div>
+<div class="metric"><span>સિંગલ પીસ નફો</span><strong id="unitProfit">₹0.00</strong></div>
+<div class="metric"><span>કુલ પીસ</span><strong id="piecePreview">0</strong></div>
+</div></div>
+</section>
+<section id="detailsView" hidden>
+<div id="companyListView" class="panel"><h2>કંપનીની યાદી (A થી Z)</h2>
+<input class="search" id="search" placeholder="કંપની શોધો..." oninput="renderCompanies()">
+<div id="companies"></div>
+<div class="actions"><button class="clear" type="button" onclick="backupData()">ડેટાનો બેકઅપ લો</button><button class="clear" type="button" onclick="$('restoreFile').click()">બેકઅપ પાછો લાવો</button><input id="restoreFile" type="file" accept="application/json" hidden onchange="restoreData(event)"></div>
+</div>
+<div id="companyDetailView" class="panel" hidden>
+<button class="back" type="button" onclick="backCompanies()">← બધી કંપની</button>
+<h2 id="companyHeading"></h2>
+<p class="hint" id="companySummary"></p>
+<div class="actions" style="margin-bottom:10px"><button class="pdf" type="button" onclick="makeCompanyPDF()">આ કંપનીની આખી PDF બનાવો</button></div>
+<div id="records"></div>
+</div>
+</section>
+</main>
+<div id="pdfArea"></div>
+<footer>ડેટા આ બ્રાઉઝરના આ મોબાઇલમાં જ સેવ થાય છે. મોબાઇલ/બ્રાઉઝરનો ડેટા સાફ કરતાં પહેલાં બેકઅપ લો. PDF બનાવ્યા પછી Print વિકલ્પમાં “Save as PDF” પસંદ કરો; ત્યાંથી Google Driveમાં પણ સાચવી શકો છો.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem('maal_hisab_entries')||'[]');if(!Array.isArray(entries))entries=[]}catch(e){entries=[]}
+let editing=null,activeCompany='';
+const money=n=>'₹'+(Number(n)||0).toFixed(2);
+function persist(){localStorage.setItem('maal_hisab_entries',JSON.stringify(entries))}
+function today(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+$('date').value=today();
+['cost','pieces','boxSale','singleSale'].forEach(id=>$(id).addEventListener('input',calculate));
+$('company').addEventListener('input',renderCompanyOptions);
+function calculate(){
+ let c=+$('cost').value||0,p=+$('pieces').value||0,b=+$('boxSale').value||0,s=+$('singleSale').value||0,u=p?c/p:0;
+ $('boxProfit').textContent=money(b-c);$('unitCost').textContent=money(u);$('unitProfit').textContent=money(s-u);$('piecePreview').textContent=p;
+}
+function renderCompanyOptions(){
+ let names=[...new Set(entries.map(x=>String(x.company||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'gu'));
+ $('companyOptions').innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join('');
+}
+function show(which){
+ $('formView').hidden=which!=='form';$('detailsView').hidden=which!=='details';
+ $('newTab').classList.toggle('active',which==='form');$('detailTab').classList.toggle('active',which==='details');
+ if(which==='details'){backCompanies();renderCompanies()}
+}
+function resetForm(){editing=null;$('entryForm').reset();$('date').value=today();$('formTitle').textContent='નવી માલની વિગત';calculate()}
+function saveEntry(){
+ let company=$('company').value.trim(),product=$('product').value.trim(),cost=+$('cost').value,pieces=+$('pieces').value,boxSale=+$('boxSale').value,singleSale=+$('singleSale').value;
+ if(!$('date').value||!company||!product||$('cost').value===''||$('pieces').value===''||pieces<=0){alert('તારીખ, કંપની, વસ્તુ, પડતર કિંમત અને ટોટલ પીસ ભરો.');return}
+ let item={id:editing||Date.now(),date:$('date').value,company,product,cost,pieces,boxSale,singleSale};
+ if(editing){entries=entries.map(x=>String(x.id)===String(editing)?item:x)}else entries.push(item);
+ persist();alert('તમારી વિગત સેવ થઈ ગઈ.');resetForm();renderCompanies();renderCompanyOptions();
+}
+function renderCompanies(){
+ let q=($('search').value||'').trim().toLocaleLowerCase('gu');
+ let names=[...new Set(entries.map(x=>String(x.company||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'gu'));
+ names=names.filter(n=>n.toLocaleLowerCase('gu').includes(q));
+ $('companies').innerHTML=names.length?names.map(n=>`<div class="company"><button type="button" data-company="${esc(n)}">${esc(n)}</button><span class="count">${entries.filter(x=>x.company===n).length} એન્ટ્રી</span></div>`).join(''):'<div class="empty">હજુ કોઈ વિગત સેવ નથી.</div>';
+ $('companies').querySelectorAll('button[data-company]').forEach(b=>b.addEventListener('click',()=>openCompany(b.dataset.company)));
+}
+function openCompany(name){activeCompany=name;$('companyListView').hidden=true;$('companyDetailView').hidden=false;$('companyHeading').textContent=name;renderRecords()}
+function backCompanies(){$('companyListView').hidden=false;$('companyDetailView').hidden=true;renderCompanies()}
+function renderRecords(){
+ let rows=entries.filter(x=>x.company===activeCompany).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ let totalCost=rows.reduce((s,x)=>s+(+x.cost||0),0),totalBoxProfit=rows.reduce((s,x)=>s+((+x.boxSale||0)-(+x.cost||0)),0);
+ $('companySummary').textContent=`કુલ ${rows.length} એન્ટ્રી • કુલ પડતર ${money(totalCost)} • બોક્સ નફો/નુકસાન ${money(totalBoxProfit)}`;
+ $('records').innerHTML=rows.length?rows.map(x=>{let u=(+x.pieces||0)?(+x.cost||0)/(+x.pieces):0;return `<div class="item"><div class="itemhead"><button type="button" data-expand="${esc(x.id)}">${esc(x.product)}　⌄</button><span class="date">${esc(x.date)}</span></div><div class="itemdetail" id="detail-${esc(x.id)}" hidden>કુલ પડતર: ${money(x.cost)} · પીસ: ${x.pieces}<br>બોક્સ વેચાણ: ${money(x.boxSale)} · બોક્સ નફો: ${money((+x.boxSale||0)-(+x.cost||0))}<br>સિંગલ પડતર: ${money(u)} · સિંગલ વેચાણ: ${money(x.singleSale)} · સિંગલ નફો: ${money((+x.singleSale||0)-u)}<div class="itemactions"><button type="button" data-edit="${esc(x.id)}">ફેરફાર</button><button type="button" data-delete="${esc(x.id)}">ડિલીટ</button></div></div></div>`}).join(''):'<div class="empty">આ કંપનીની કોઈ એન્ટ્રી નથી.</div>';
+ $('records').querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{let el=$('detail-'+b.dataset.expand);el.hidden=!el.hidden}));
+ $('records').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editEntry(b.dataset.edit)));
+ $('records').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteEntry(b.dataset.delete)));
+}
+function editEntry(id){let x=entries.find(e=>String(e.id)===String(id));if(!x)return;editing=id;show('form');$('formTitle').textContent='વિગતમાં ફેરફાર';['date','company','product','cost','pieces','boxSale','singleSale'].forEach(k=>$(k).value=x[k]??'');calculate()}
+function deleteEntry(id){if(!confirm('આ વિગત ડિલીટ કરવી છે?'))return;entries=entries.filter(x=>String(x.id)!==String(id));persist();renderRecords();renderCompanies();renderCompanyOptions()}
+function backupData(){
+ let blob=new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='maal-hisab-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function restoreData(event){
+ let file=event.target.files[0];if(!file)return;
+ let reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);if(!Array.isArray(data))throw Error();if(!confirm('હાલના ડેટા સાથે બેકઅપનો ડેટા ઉમેરવો છે?'))return;let ids=new Set(entries.map(x=>String(x.id)));data.forEach(x=>{if(x&&x.id!==undefined&&!ids.has(String(x.id))){entries.push(x);ids.add(String(x.id))}});persist();renderCompanies();renderCompanyOptions();alert('બેકઅપનો ડેટા પાછો આવી ગયો.')}catch(e){alert('આ બેકઅપ ફાઇલ યોગ્ય નથી.')}};
+ reader.readAsText(file);event.target.value='';
+}
+function makeCompanyPDF(){
+ let rows=entries.filter(x=>x.company===activeCompany).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(!rows.length){alert('આ કંપનીમાં કોઈ એન્ટ્રી નથી.');return}
+ let body=rows.map((x,i)=>{let unit=(+x.pieces||0)?(+x.cost||0)/(+x.pieces):0;return `<tr><td>${i+1}</td><td>${esc(x.date)}</td><td>${esc(x.product)}</td><td>${money(x.cost)}</td><td>${esc(x.pieces)}</td><td>${money(x.boxSale)}</td><td>${money((+x.boxSale||0)-(+x.cost||0))}</td><td>${money(unit)}</td><td>${money(x.singleSale)}</td><td>${money((+x.singleSale||0)-unit)}</td></tr>`}).join('');
+ let sumCost=rows.reduce((s,x)=>s+(+x.cost||0),0),sumProfit=rows.reduce((s,x)=>s+((+x.boxSale||0)-(+x.cost||0)),0);
+ $('pdfArea').innerHTML=`<h1>માલ ખરીદ-વેચાણ હિસાબ</h1><div class="sub">કંપની: <b>${esc(activeCompany)}</b>　|　PDF તારીખ: ${today()}　|　કુલ એન્ટ્રી: ${rows.length}</div><table><thead><tr><th>નં.</th><th>તારીખ</th><th>વસ્તુ</th><th>કુલ પડતર</th><th>પીસ</th><th>બોક્સ વેચાણ</th><th>બોક્સ નફો</th><th>સિંગલ પડતર</th><th>સિંગલ વેચાણ</th><th>સિંગલ નફો</th></tr></thead><tbody>${body}</tbody></table><div class="totals"><b>કુલ ખરીદ પડતર:</b> ${money(sumCost)}<br><b>બોક્સ વેચાણ મુજબ કુલ નફો/નુકસાન:</b> ${money(sumProfit)}</div>`;
+ setTimeout(()=>window.print(),150);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+calculate();renderCompanyOptions();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}))}
+</script>
+</body></html>
